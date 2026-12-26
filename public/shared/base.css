@@ -1,0 +1,12 @@
+@font-face { font-family: Archivo; src: url(/assets/Archivo.ttf); font-weight: 100 900; }
+@font-face { font-family: Bebas; src: url(/assets/Bebas.ttf); }
+:root {
+  --noche: #040a1c; --marino: #0a1738; --tarjeta: #0e2050; --borde: #23418f;
+  --azul: #2f7bff; --cielo: #7db4ff; --oro: #f7c948; --oro2: #ffe9a3;
+  --texto: #f2f6ff; --suave: #a9bbe6; --tenue: #5a6c9c; --vivo: #8fd13f; --rojo: #ff6b6b;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { font-family: Archivo, system-ui, sans-serif; color: var(--texto); background: var(--noche); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .bebas { font-family: Bebas, Impact, sans-serif; font-weight: 400; letter-spacing: .03em; line-height: 1; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control del torneo · El Mayor de las Ranas</title>
+<link rel="icon" href="/assets/logo.png">
+<link rel="stylesheet" href="/shared/base.css"><link rel="stylesheet" href="/control/control.css">
+</head>
+<body>
+<form id="entrar" hidden>
+  <img src="/assets/logo.png" alt="El Mayor de las Ranas">
+  <h1>Control del torneo</h1>
+  <label>Clave <input name="clave" inputmode="numeric" autocomplete="off" maxlength="12" required></label>
+  <button class="oro">Entrar</button>
+  <p>Escribe la clave del torneo para continuar.</p>
+</form>
+<nav>
+  <button data-tab="inscripcion">Inscribir</button>
+  <button data-tab="organizar">Organizar</button>
+  <button data-tab="resultados">Resultados</button>
+  <button data-tab="torneos">Torneo</button>
+</nav>
+<main>
+  <header><h1 id="titulo"></h1><p id="resumen"></p></header>
+  <div id="sinred" hidden>Sin conexión con el sistema. Revisa el internet de este equipo.</div>
+
+  <section id="tab-inscripcion">
+    <form id="f-inscribir" autocomplete="off">
+      <label>Nombre <input name="nombre" maxlength="40" required></label>
+      <label>Apellido <input name="apellido" maxlength="40" required></label>
+      <button class="oro">Inscribir</button>
+    </form>
+    <div class="barra"><h2 id="n-inscritos"></h2><input id="buscar" type="search" placeholder="Buscar por nombre o número" aria-label="Buscar participante"></div>
+    <div id="lista"></div>
+  </section>
+
+  <section id="tab-organizar" hidden>
+    <div id="org-config">
+      <h2>Reglas del torneo</h2>
+      <div class="reglas">
+        <label>Jugadores por bolirrana <select id="g"></select></label>
+        <label>Pasan por bolirrana en la primera ronda <select id="q"></select></label>
+      </div>
+      <div id="plan"></div>
+      <button id="b-organizar" class="oro">Sortear y mostrar en las pantallas</button>
+    </div>
+    <div id="org-edicion"></div>
+  </section>
+
+  <section id="tab-resultados" hidden></section>
+  <section id="tab-torneos" hidden>
+    <form id="f-renombrar"><label>Nombre del torneo actual <input name="nombre" maxlength="60" required></label><button>Guardar nombre</button></form>
+    <form id="f-nuevo"><label>Crear un torneo nuevo <input name="nombre" maxlength="60" required placeholder="Ej: Torneo de cierre de año"></label><button>Crear torneo</button></form>
+    <h2>Historial</h2><div id="historial"></div>
+  </section>
+</main>
+<dialog id="dlg"><form method="dialog"></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/control/control.js"></script>
+</body>
+</html>

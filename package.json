@@ -1,0 +1,13 @@
+{
+  "name": "torneo-bolirrana",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gestión de torneos de bolirrana - El Mayor de las Ranas",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "node --disable-warning=ExperimentalWarning server.js",
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  }
+}
