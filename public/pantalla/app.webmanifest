@@ -1,0 +1,29 @@
+{
+  "id": "/pantalla",
+  "name": "Torneo de Bolirana - El Mayor de las Ranas",
+  "short_name": "Bolirana",
+  "lang": "es",
+  "start_url": "/pantalla",
+  "scope": "/",
+  "display": "fullscreen",
+  "background_color": "#060e28",
+  "theme_color": "#060e28",
+  "icons": [
+    {
+      "src": "/assets/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icono-recorte.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

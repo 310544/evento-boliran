@@ -8,7 +8,7 @@ const ROOT = import.meta.dirname, PUBLIC = resolve(ROOT, 'public');
 try { process.loadEnvFile(join(ROOT, '.env')); } catch { /* se usan las variables del sistema */ }
 const PORT = Number(process.env.PORT) || 3000;
 const atender = createApp(process.env);
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.ttf': 'font/ttf' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf' };
 
 const server = http.createServer(async (req, res) => {
   let ruta;
