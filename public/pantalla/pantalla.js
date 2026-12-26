@@ -54,7 +54,7 @@ function pintarRonda({ idx, tanda }) {
   lienzo.style.transform = `translate(${(escena.clientWidth - 1920 * esc1) / 2}px, ${(escena.clientHeight - 980 * esc1) / 2}px) scale(${esc1})`;
 
   const r = S.rondas[idx], ps = jugadores(S), todas = mesas(r);
-  const ms = todas.filter((m) => m.tanda === tanda).sort((a, b) => (a.tipo === 'tercero') - (b.tipo === 'tercero') || a.bolirrana - b.bolirrana);
+  const ms = todas.filter((m) => m.tanda === tanda).sort((a, b) => (a.tipo === 'tercero') - (b.tipo === 'tercero') || a.bolirana - b.bolirana);
   const tandas = Math.max(...todas.map((m) => m.tanda));
   const soloFinal = ms.length === 1 && ms[0].tipo === 'final';
   const previa = S.rondas[idx - 1], origenes = previa && Math.max(...mesas(previa).map((m) => m.tanda)) === 1;
@@ -63,8 +63,8 @@ function pintarRonda({ idx, tanda }) {
   const cajas = soloFinal
     ? ms[0].puestos.map((q) => ({ m: ms[0], puestos: [q], solo: true }))
     : ms.map((m) => {
-        const de = origenes && m.tipo === 'normal' && idx === 1 ? [...new Set(m.puestos.map((q) => mesas(previa).find((x) => x.id === q.src)?.bolirrana))].filter(Boolean).sort((a, b) => a - b) : [];
-        const titulo = m.tipo === 'final' ? 'Gran final' : m.tipo === 'tercero' ? 'Tercer puesto' : `Bolirrana ${m.bolirrana}`;
+        const de = origenes && m.tipo === 'normal' && idx === 1 ? [...new Set(m.puestos.map((q) => mesas(previa).find((x) => x.id === q.src)?.bolirana))].filter(Boolean).sort((a, b) => a - b) : [];
+        const titulo = m.tipo === 'final' ? 'Gran final' : m.tipo === 'tercero' ? 'Tercer puesto' : `Bolirana ${m.bolirana}`;
         return { m, puestos: m.puestos, titulo, de: de.length === 2 ? `vienen de la ${de[0]} y la ${de[1]}` : '' };
       });
   const mitad = Math.ceil(cajas.length / 2), etapa = Math.min(3, S.rondas.length - 1 - idx); // 0 = final
@@ -101,7 +101,7 @@ function pintarRonda({ idx, tanda }) {
   const lineas = lienzo.querySelector('.lineas');
   if (lineas.dataset.d !== L) { lineas.dataset.d = L; lineas.innerHTML = `<svg width="1920" height="980">${L}</svg>`; }
   const qs = new Set(ms.map((m) => m.q)), q = Math.max(...qs);
-  const pie = soloFinal ? `${cajas.length} finalistas` : etapa === 0 ? 'Por el podio' : `${qs.size > 1 ? `Pasan hasta ${q}` : q === 1 ? 'Pasa 1' : `Pasan ${q}`} por bolirrana`;
+  const pie = soloFinal ? `${cajas.length} finalistas` : etapa === 0 ? 'Por el podio' : `${qs.size > 1 ? `Pasan hasta ${q}` : q === 1 ? 'Pasa 1' : `Pasan ${q}`} por bolirana`;
   const titulo = r.nombre === 'Final' ? 'Gran final' : r.nombre;
   const html = `<h2 style="font-size:${titulo.length > 13 || etapa < 3 ? 78 : 88}px">${esc(titulo)}</h2><img src="/assets/logo.png" alt=""><p>${pie}${tandas > 1 ? `<br>Tanda ${tanda} de ${tandas}` : ''}</p>`;
   const centro = lienzo.querySelector('.centro');

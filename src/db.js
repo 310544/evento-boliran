@@ -43,7 +43,7 @@ export function openDb(file) {
       round_id INTEGER NOT NULL REFERENCES rounds(id) ON DELETE CASCADE,
       pos INTEGER NOT NULL,
       kind TEXT NOT NULL DEFAULT 'normal',          -- normal | final | tercero
-      lane INTEGER NOT NULL,                        -- bolirrana 1..8
+      lane INTEGER NOT NULL,                        -- bolirana 1..8
       turn INTEGER NOT NULL DEFAULT 1,              -- tanda
       q_target INTEGER NOT NULL,                    -- clasificados configurados
       qualifiers INTEGER NOT NULL DEFAULT 1,        -- clasificados efectivos

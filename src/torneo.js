@@ -1,4 +1,4 @@
-import { BOLIRRANAS, planFrom, splitSizes, effectiveQ, roundNames, cumpleEtapas } from '../public/shared/plan.js';
+import { BOLIRANAS, planFrom, splitSizes, effectiveQ, roundNames, cumpleEtapas } from '../public/shared/plan.js';
 
 export class TorneoError extends Error {
   constructor(message, code = 'INVALIDO') { super(message); this.code = code; }
@@ -22,7 +22,7 @@ export function createTorneo(db) {
   const run = (sql, ...p) => st(sql).run(...p);
 
   const newTournament = (name) => run('INSERT INTO tournaments (name, created_at) VALUES (?,?)', name, new Date().toLocaleString('sv-SE', { timeZone: 'America/Bogota' }));
-  if (!get('SELECT id FROM tournaments LIMIT 1')) newTournament('Torneo de Bolirrana');
+  if (!get('SELECT id FROM tournaments LIMIT 1')) newTournament('Torneo de Bolirana');
 
   const T = () => get('SELECT * FROM tournaments ORDER BY id DESC LIMIT 1');
   const slotsOf = (mid) => all('SELECT * FROM match_slots WHERE match_id=? ORDER BY pos, id', mid);
@@ -50,8 +50,8 @@ export function createTorneo(db) {
   }
   function config(g, q) {
     int(g, 0, 20); int(q, 0, 10);
-    if (g === 1) fail('Deben competir al menos 2 jugadores por bolirrana.');
-    if (g && q >= g) fail('Los clasificados deben ser menos que los jugadores por bolirrana.');
+    if (g === 1) fail('Deben competir al menos 2 jugadores por bolirana.');
+    if (g && q >= g) fail('Los clasificados deben ser menos que los jugadores por bolirana.');
   }
   const pendiente = (m) => { if (m.status === 'terminado') fail('Ese encuentro ya tiene resultado. Deshaz el resultado para modificarlo.'); };
 
@@ -77,7 +77,7 @@ export function createTorneo(db) {
     const plan = planFrom(contents.length, idx, g, q)[0];
     const sizes = splitSizes(contents.length, plan.m);
     const rid = Number(run('INSERT INTO rounds (tournament_id,idx,group_size,qualify) VALUES (?,?,?,?)', T().id, idx, g, q).lastInsertRowid);
-    // Si las bolirranas anteriores se juntan exactas (1 con 2, 3 con 4…) van seguidas;
+    // Si las boliranas anteriores se juntan exactas (1 con 2, 3 con 4…) van seguidas;
     // si no, se reparten para que no se repita el mismo grupo.
     const previas = new Set(contents.map((c) => c.src_match_id)).size;
     const seguidas = idx === 0 || previas % plan.m === 0;
@@ -85,7 +85,7 @@ export function createTorneo(db) {
     if (seguidas) { let k = 0; sizes.forEach((size, i) => { for (let j = 0; j < size; j++) grupos[i].push(contents[k++]); }); }
     else contents.forEach((c, k) => grupos[k % plan.m].push(c));
     grupos.forEach((grupo, i) => {
-      const mid = addMatch(rid, i + 1, plan.m === 1 ? 'final' : 'normal', plan.q || 1, (i % BOLIRRANAS) + 1, Math.floor(i / BOLIRRANAS) + 1);
+      const mid = addMatch(rid, i + 1, plan.m === 1 ? 'final' : 'normal', plan.q || 1, (i % BOLIRANAS) + 1, Math.floor(i / BOLIRANAS) + 1);
       grupo.forEach((c) => addSlot(mid, c));
     });
   }
@@ -128,7 +128,7 @@ export function createTorneo(db) {
     if (!round) return;
     const matches = mainMatches(round.id).map((m) => ({ ...m, size: sizeOf(m.id) }));
     const isFinal = matches.filter((m) => m.size).length <= 1;
-    if (!isFinal && matches.every((m) => m.size <= 1)) fail('Cada jugador quedaría solo en su bolirrana. Deja al menos 2 en una.');
+    if (!isFinal && matches.every((m) => m.size <= 1)) fail('Cada jugador quedaría solo en su bolirana. Deja al menos 2 en una.');
     for (const m of matches) {
       const kind = isFinal && m.size ? 'final' : 'normal';
       const q = kind === 'final' ? Math.min(3, m.size) : effectiveQ(m.size, m.q_target);
@@ -276,7 +276,7 @@ export function createTorneo(db) {
       const ms = mainMatches(r.id);
       if (ms.some((m) => !sizeOf(m.id))) fail('Ya hay un encuentro vacío en esta ronda. Mueve jugadores hacia él.');
       const i = ms.length;
-      addMatch(r.id, Math.max(0, ...ms.map((m) => m.pos)) + 1, 'normal', r.qualify || 2, (i % BOLIRRANAS) + 1, Math.floor(i / BOLIRRANAS) + 1);
+      addMatch(r.id, Math.max(0, ...ms.map((m) => m.pos)) + 1, 'normal', r.qualify || 2, (i % BOLIRANAS) + 1, Math.floor(i / BOLIRANAS) + 1);
       sync(r.idx);
     },
     'encuentro.quitar'({ id }) {
@@ -285,12 +285,12 @@ export function createTorneo(db) {
       run('DELETE FROM matches WHERE id=?', m.id);
       sync(m.idx);
     },
-    'encuentro.configurar'({ id, bolirrana, tanda, q }) {
+    'encuentro.configurar'({ id, bolirana, tanda, q }) {
       const m = matchById(id);
       pendiente(m);
-      if (bolirrana !== undefined) {
-        int(bolirrana, 1, BOLIRRANAS);
-        run('UPDATE matches SET lane=? WHERE id=?', bolirrana, m.id);
+      if (bolirana !== undefined) {
+        int(bolirana, 1, BOLIRANAS);
+        run('UPDATE matches SET lane=? WHERE id=?', bolirana, m.id);
       }
       if (tanda !== undefined) run('UPDATE matches SET turn=? WHERE id=?', int(tanda, 1, 99), m.id);
       if (q !== undefined) {
@@ -368,7 +368,7 @@ export function createTorneo(db) {
       rondas: all('SELECT * FROM rounds WHERE tournament_id=? ORDER BY idx', t.id).map((r) => ({
         id: r.id, idx: r.idx, nombre: r.name, g: r.group_size, q: r.qualify,
         encuentros: all('SELECT * FROM matches WHERE round_id=? ORDER BY pos, id', r.id).map((m) => ({
-          id: m.id, pos: m.pos, tipo: m.kind, bolirrana: m.lane, tanda: m.turn, q: m.qualifiers, estado: m.status,
+          id: m.id, pos: m.pos, tipo: m.kind, bolirana: m.lane, tanda: m.turn, q: m.qualifiers, estado: m.status,
           puestos: slotsOf(m.id).map((s) => ({ id: s.id, pid: s.participant_id, src: s.src_match_id, srcTipo: s.src_kind, srcRank: s.src_rank, resultado: s.result, lugar: s.place })),
         })),
       })),

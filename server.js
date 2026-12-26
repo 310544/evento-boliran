@@ -29,7 +29,7 @@ server.on('error', (e) => {
     : e);
   process.exit(1);
 });
-server.listen(PORT, () => console.log(`\n  EL MAYOR DE LAS RANAS - Torneo de Bolirrana\n
+server.listen(PORT, () => console.log(`\n  EL MAYOR DE LAS RANAS - Torneo de Bolirana\n
   Pantalla: http://localhost:${PORT}
   Control:  http://localhost:${PORT}/control   Clave: ${process.env.CLAVE ?? 'falta CLAVE en .env'}\n
   Para cerrar: Ctrl + C\n`));

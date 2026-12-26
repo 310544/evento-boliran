@@ -1,7 +1,7 @@
 // Estructura del torneo. Siempre son cuatro etapas:
-// primera ronda (juegan todos), segunda ronda, semifinal (2 bolirranas) y final.
+// primera ronda (juegan todos), segunda ronda, semifinal (2 boliranas) y final.
 // La usan el servidor y el control (vista previa).
-export const BOLIRRANAS = 8;
+export const BOLIRANAS = 8;
 export const MINIMO_4_ETAPAS = 8; // con menos gente no alcanza para eliminar en cuatro etapas
 
 export const splitSizes = (n, m) =>
@@ -15,7 +15,7 @@ const pasan = (n, m, q) => splitSizes(n, m).reduce((s, x) => s + effectiveQ(x, q
 // Qué tan lejos está un encuentro de lo ideal: 4 jugadores y pasa la mitad
 function costo(n, m, q) {
   const avg = n / m, min = Math.floor(n / m);
-  return (avg - 4) ** 2 + (min <= 2 ? 4 : 0) + 20 * (q / avg - 0.5) ** 2 + 6 * (Math.ceil(m / BOLIRRANAS) - 1);
+  return (avg - 4) ** 2 + (min <= 2 ? 4 : 0) + 20 * (q / avg - 0.5) ** 2 + 6 * (Math.ceil(m / BOLIRANAS) - 1);
 }
 
 const memo = new Map();
@@ -27,7 +27,7 @@ function buscar(n, etapa, g = 0, q = 0) {
   const max = Math.floor(n / 2), ms = [];
   if (etapa === 2) { if (max >= 2) ms.push(2); }
   else if (g) ms.push(Math.max(2, Math.min(Math.ceil(n / g), max)));
-  else for (let m = 2; m <= Math.min(max, Math.max(BOLIRRANAS, Math.ceil(n / 4))); m++) ms.push(m);
+  else for (let m = 2; m <= Math.min(max, Math.max(BOLIRANAS, Math.ceil(n / 4))); m++) ms.push(m);
   let best = null;
   for (const m of ms) {
     if (m > max) continue;

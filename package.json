@@ -1,9 +1,9 @@
 {
-  "name": "torneo-bolirrana",
+  "name": "torneo-bolirana",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Gestión de torneos de bolirrana - El Mayor de las Ranas",
+  "description": "Gestión de torneos de bolirana - El Mayor de las Ranas",
   "engines": { "node": ">=22.13" },
   "scripts": {
     "dev": "node --disable-warning=ExperimentalWarning server.js",

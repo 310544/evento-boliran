@@ -1,11 +1,11 @@
-# Torneo de Bolirrana - El Mayor de las Ranas
+# Torneo de Bolirana - El Mayor de las Ranas
 
 Un solo enlace: en el computador abre la pantalla de los televisores y en el celular abre el control, que pide la clave una vez. Funciona con cualquier internet, no hace falta el mismo wifi.
 
 ## Usar
 
 1. **Inscribir**: nombre y apellido. El número se asigna solo y la persona aparece en la pantalla.
-2. **Organizar**: elige cuántos juegan y cuántos pasan por bolirrana, o déjalo en Automático. Muestra cómo queda antes de sortear.
+2. **Organizar**: elige cuántos juegan y cuántos pasan por bolirana, o déjalo en Automático. Muestra cómo queda antes de sortear.
 3. **Resultados**: toca a los que pasan y confirma. La pantalla los resalta y, al terminar la ronda, muestra la siguiente.
 4. **Torneo**: cambiar el nombre, empezar uno nuevo y ver el historial.
 

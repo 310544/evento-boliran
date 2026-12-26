@@ -42,7 +42,7 @@ test('dos servidores a la vez: clave, bloqueo, cambios simultáneos y recuperaci
     }
     assert.equal((await post('accion', { tipo: 'torneo.nuevo', nombre: 'Segundo' })).status, 200);
     const { historial } = await (await fetch(U + 'info', { headers: { cookie } })).json();
-    assert.deepEqual(historial.map((h) => [h.nombre, h.podio.length]), [['Segundo', 0], ['Torneo de Bolirrana', 3]]);
+    assert.deepEqual(historial.map((h) => [h.nombre, h.podio.length]), [['Segundo', 0], ['Torneo de Bolirana', 3]]);
 
     const v = (await (await fetch(U + 'estado')).json()).v;
     assert.equal((await fetch(U + `estado?v=${v}`)).status, 204);

@@ -4,14 +4,14 @@ export const nombre = (p) => (p ? `${p.nombre} ${p.apellido}` : '');
 const primero = (t) => { const p = t.split(' '); let i = 0; while (i < p.length - 1 && /^(de|del|la|las|los|san|santa)$/i.test(p[i])) i++; return p.slice(0, i + 1).join(' '); };
 export const corto = (p) => (nombre(p).length > 20 ? `${primero(p.nombre)} ${primero(p.apellido)}` : nombre(p));
 export const jugadores = (s) => new Map(s.participantes.map((p) => [p.id, p]));
-export const tituloEncuentro = (m) => (m.tipo === 'final' ? 'Gran final' : m.tipo === 'tercero' ? 'Tercer puesto' : `Bolirrana ${m.bolirrana}`);
+export const tituloEncuentro = (m) => (m.tipo === 'final' ? 'Gran final' : m.tipo === 'tercero' ? 'Tercer puesto' : `Bolirana ${m.bolirana}`);
 export const listo = (m) => m.puestos.length > 0 && m.puestos.every((p) => p.pid);
 export const hayTandas = (r) => r.encuentros.some((m) => m.tanda > 1);
 
 /** Texto para un puesto que todavía no tiene jugador. */
 export function origen(s, puesto) {
   for (const r of s.rondas) for (const m of r.encuentros) if (m.id === puesto.src)
-    return `${puesto.srcTipo === 'P' ? 'Pierde' : 'Clasifica'} bolirrana ${m.bolirrana}${hayTandas(r) ? `, tanda ${m.tanda}` : ''}`;
+    return `${puesto.srcTipo === 'P' ? 'Pierde' : 'Clasifica'} bolirana ${m.bolirana}${hayTandas(r) ? `, tanda ${m.tanda}` : ''}`;
   return 'Por definir';
 }
 

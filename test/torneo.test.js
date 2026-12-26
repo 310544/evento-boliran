@@ -16,7 +16,7 @@ function revisar(s, n) {
   const r1 = s.rondas[0].encuentros.flatMap((m) => m.puestos.map((p) => p.pid));
   assert.equal(new Set(r1).size, n, 'todos asignados una sola vez');
   assert.equal(r1.length, n);
-  for (const r of s.rondas) for (const m of r.encuentros) assert.ok(m.bolirrana >= 1 && m.bolirrana <= 8);
+  for (const r of s.rondas) for (const m of r.encuentros) assert.ok(m.bolirana >= 1 && m.bolirana <= 8);
 }
 function jugar(t) {
   for (let guard = 0; guard < 2000; guard++) {
@@ -103,7 +103,7 @@ test('cambios manuales al azar nunca pierden ni duplican jugadores', () => {
       const op = pick([
         ['puesto.intercambiar', { a: sl?.id, b: sl2?.id }], ['puesto.mover', { puesto: sl?.id, encuentro: m2.id }],
         ['encuentro.agregar', { ronda: r.id }], ['encuentro.quitar', { id: m.id }],
-        ['encuentro.configurar', { id: m.id, q: pick([1, 2, 3]), bolirrana: pick([1, 8]) }],
+        ['encuentro.configurar', { id: m.id, q: pick([1, 2, 3]), bolirana: pick([1, 8]) }],
         ['ronda.reorganizar', { ronda: r.id, g: pick([0, 3, 4, 5]), q: pick([0, 1, 2]), sortear: true }],
         ['encuentro.resultado', { id: m.id, clasificados: elegir(m), cascada: true }],
         ['encuentro.deshacer', { id: m.id, cascada: true }],

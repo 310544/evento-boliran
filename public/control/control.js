@@ -68,13 +68,13 @@ function pintarPlan() {
   const g = +$('g').value, q = +$('q').value, n = S.participantes.length, b = $('b-organizar');
   b.disabled = true;
   if (n < 2) return ($('plan').innerHTML = '<p class="vacio-msg">Inscribe al menos 2 participantes para ver cómo queda el torneo.</p>');
-  if (g && q >= g) return ($('plan').innerHTML = '<p class="vacio-msg">Los clasificados deben ser menos que los jugadores por bolirrana.</p>');
+  if (g && q >= g) return ($('plan').innerHTML = '<p class="vacio-msg">Los clasificados deben ser menos que los jugadores por bolirana.</p>');
   const plan = planTournament(n, g, q);
   if (!cumpleEtapas(n, plan.length)) return ($('plan').innerHTML = '<p class="vacio-msg">Con esa configuración no alcanza para las cuatro etapas. Cambia cuántos pasan o déjalo en automático.</p>');
   b.disabled = false;
   $('plan').innerHTML = `<p class="ayuda">Con ${n} inscritos queda así:${n < 8 ? ' (con menos de 8 personas hay menos rondas)' : ''}</p>` + plan.map((r) => {
     const max = Math.max(...r.sizes), min = Math.min(...r.sizes), m = r.sizes.length, t = Math.ceil(m / 8);
-    return `<div class="paso"><b>${r.name}</b><span>${r.players} jugadores. ${m} ${m === 1 ? 'bolirrana' : 'bolirranas'} de ${min === max ? max : `${min} o ${max}`}${t > 1 ? `, en ${t} tandas` : ''}${m > 1 ? `. ${r.q === 1 ? 'Pasa 1' : `Pasan ${r.q}`} de cada una` : ''}.</span></div>`;
+    return `<div class="paso"><b>${r.name}</b><span>${r.players} jugadores. ${m} ${m === 1 ? 'bolirana' : 'boliranas'} de ${min === max ? max : `${min} o ${max}`}${t > 1 ? `, en ${t} tandas` : ''}${m > 1 ? `. ${r.q === 1 ? 'Pasa 1' : `Pasan ${r.q}`} de cada una` : ''}.</span></div>`;
   }).join('');
 }
 
@@ -90,14 +90,14 @@ function pintarOrganizar() {
   const cards = r.encuentros.map((m) => {
     const fijo = m.estado === 'terminado', n = m.puestos.length;
     return `<div class="enc ${m.estado}" data-enc="${m.id}"><div class="cab"><h3>${esc(tituloEncuentro(m))}</h3><span class="chapa">${chapa(m)}</span></div>
-      <div class="ops"><label>Bolirrana <select data-cfg="bolirrana" ${fijo ? 'disabled' : ''}>${opcionesQ(m.bolirrana, 8)}</select></label>
+      <div class="ops"><label>Bolirana <select data-cfg="bolirana" ${fijo ? 'disabled' : ''}>${opcionesQ(m.bolirana, 8)}</select></label>
       <label>Tanda <select data-cfg="tanda" ${fijo ? 'disabled' : ''}>${opcionesQ(m.tanda, Math.max(6, m.tanda))}</select></label>
       ${m.tipo === 'normal' && n > 1 ? `<label>Clasifican <select data-cfg="q" ${fijo ? 'disabled' : ''}>${opcionesQ(m.q, n - 1)}</select></label>` : ''}</div>
       ${m.puestos.map((q) => { const p = ps.get(q.pid); return `<div role="button" tabindex="${fijo ? -1 : 0}" aria-disabled="${fijo}" class="jug ${p ? '' : 'hueco'} ${mover === q.id ? 'sel' : ''} ${q.resultado === 'E' ? 'fuera' : ''}" data-puesto="${q.id}" draggable="${!fijo}">${p ? `<b>${p.numero}</b>` : ''}<span>${esc(p ? nombre(p) : origen(S, q))}</span></div>`; }).join('')}
       <div class="pie">${mover && !fijo && m.tipo !== 'tercero' && !m.puestos.some((q) => q.id === mover) ? `<button data-aqui="${m.id}" class="oro">Mover aquí</button>` : ''}${n ? '' : `<button data-quitar="${m.id}">Quitar encuentro vacío</button>`}</div></div>`;
   }).join('');
   $('org-edicion').innerHTML = `${selectorRondas(rondaOrg, 'org')}
-    <p class="ayuda">Para intercambiar dos jugadores, toca uno y luego el otro. Para pasarlo a otra bolirrana, tócalo y luego «Mover aquí».</p>
+    <p class="ayuda">Para intercambiar dos jugadores, toca uno y luego el otro. Para pasarlo a otra bolirana, tócalo y luego «Mover aquí».</p>
     <div class="barra" style="justify-content:flex-start"><button data-reorg="${r.id}">Reorganizar ${r.idx ? 'esta ronda' : 'y volver a sortear'}</button><button data-masenc="${r.id}">Agregar encuentro</button><button data-reabrir class="peligro">Volver a inscripciones</button></div>
     <div class="tarjetas">${cards}</div>`;
 }
@@ -107,11 +107,11 @@ function pintarResultados() {
   if (!S.rondas.length) return (el.innerHTML = '<p class="vacio-msg">Primero organiza el torneo en la pestaña Organizar.</p>');
   if (rondaRes == null || !S.rondas[rondaRes]) rondaRes = S.rondas.find((r) => r.encuentros.some((m) => m.puestos.length && m.estado !== 'terminado'))?.idx ?? S.rondas.length - 1;
   const r = S.rondas[rondaRes], ps = jugadores(S);
-  const cards = r.encuentros.filter((m) => m.puestos.length).sort((a, b) => a.tanda - b.tanda || a.bolirrana - b.bolirrana).map((m) => {
+  const cards = r.encuentros.filter((m) => m.puestos.length).sort((a, b) => a.tanda - b.tanda || a.bolirana - b.bolirana).map((m) => {
     const abierto = m.estado !== 'terminado' || corrigiendo.has(m.id), ok = listo(m), final = m.tipo === 'final';
     const sel = eleccion.get(m.id) ?? [];
     const guia = !ok ? 'Esperando clasificados de la ronda anterior' : final ? 'Toca en orden: primero, segundo' + (m.q > 2 ? ' y tercero' : '') : m.tipo === 'tercero' ? 'Toca a quien gana el tercer puesto' : `Toca ${m.q === 1 ? 'el' : `los ${m.q}`} que ${m.q === 1 ? 'clasifica' : 'clasifican'}`;
-    return `<div class="enc ${m.estado}" data-enc="${m.id}"><div class="cab"><h3>${m.tipo === 'normal' ? '' : `${tituloEncuentro(m)}, `}Bolirrana ${m.bolirrana}</h3><span class="chapa">${hayTandas(r) ? `Tanda ${m.tanda} · ` : ''}${chapa(m)}</span></div>
+    return `<div class="enc ${m.estado}" data-enc="${m.id}"><div class="cab"><h3>${m.tipo === 'normal' ? '' : `${tituloEncuentro(m)}, `}Bolirana ${m.bolirana}</h3><span class="chapa">${hayTandas(r) ? `Tanda ${m.tanda} · ` : ''}${chapa(m)}</span></div>
       ${abierto ? `<p class="chapa">${guia}</p>` : ''}
       ${m.puestos.map((q) => {
         const p = ps.get(q.pid), i = sel.indexOf(q.pid);
@@ -207,7 +207,7 @@ org.onclick = async (e) => {
   if (d.reorg) {
     const r = S.rondas.find((x) => x.id === +d.reorg);
     const v = await dialogo({ titulo: `Reorganizar ${r.nombre}`, ok: 'Reorganizar', html: `<p>Se rehacen los enfrentamientos de esta ronda y las siguientes. Siguen siendo cuatro etapas.</p>
-      <label>Jugadores por bolirrana <select name="g">${opcionesG(r.g)}</select></label><label>Pasan por bolirrana <select name="q">${opcionesPasan(r.q)}</select></label><label class="check"><input type="checkbox" name="sortear" ${r.idx ? '' : 'checked'}> Sortear al azar</label>` });
+      <label>Jugadores por bolirana <select name="g">${opcionesG(r.g)}</select></label><label>Pasan por bolirana <select name="q">${opcionesPasan(r.q)}</select></label><label class="check"><input type="checkbox" name="sortear" ${r.idx ? '' : 'checked'}> Sortear al azar</label>` });
     if (v && (await accion('ronda.reorganizar', { ronda: r.id, g: +v.g, q: +v.q, sortear: !!v.sortear }))) toast('Ronda reorganizada.', true);
   }
 };
@@ -254,7 +254,7 @@ $('tab-resultados').onclick = async (e) => {
     pintar();
   }
 };
-// Al cerrar la última bolirrana de la ronda, abre la siguiente
+// Al cerrar la última bolirana de la ronda, abre la siguiente
 function avanzar() {
   const r = S.rondas[rondaRes];
   if (r?.encuentros.every((m) => !m.puestos.length || m.estado === 'terminado') && S.torneo.estado !== 'finalizado') rondaRes = null;
