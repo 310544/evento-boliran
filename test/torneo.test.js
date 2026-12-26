@@ -130,3 +130,16 @@ test('nuevo torneo conserva el historial', () => {
   assert.equal(t.state().participantes.length, 0);
   assert.equal(t.historial()[1].podio.length, 3);
 });
+
+test('la numeración vuelve a 1 al borrar a todos y no cambia la de los demás', () => {
+  const t = createTorneo(openDb(':memory:'));
+  const nums = () => t.state().participantes.map((p) => p.numero);
+  const agregar = () => t.act('participante.agregar', { nombre: 'Ana', apellido: 'Gil' });
+  const borrar = (n) => t.act('participante.eliminar', { id: t.state().participantes.find((p) => p.numero === n).id });
+  for (let i = 0; i < 5; i++) agregar();
+  borrar(2); borrar(5); agregar();
+  assert.deepEqual(nums(), [1, 3, 4, 5]);
+  nums().forEach(borrar);
+  agregar(); agregar();
+  assert.deepEqual(nums(), [1, 2]);
+});

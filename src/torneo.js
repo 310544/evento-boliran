@@ -221,8 +221,9 @@ export function createTorneo(db) {
         target = mainMatches(roundAt(0).id).filter((m) => m.status === 'pendiente').map((m) => ({ ...m, size: sizeOf(m.id) })).sort((x, y) => x.size - y.size || x.pos - y.pos)[0]
           ?? fail('La primera ronda ya se jugó: no se pueden inscribir más participantes.');
       }
-      const id = Number(run('INSERT INTO participants (tournament_id,number,first_name,last_name) VALUES (?,?,?,?)', t.id, t.next_number, n, a).lastInsertRowid);
-      run('UPDATE tournaments SET next_number=next_number+1 WHERE id=?', t.id);
+      // Sigue al número más alto; si se borraron todos, vuelve a empezar en 1
+      const numero = get('SELECT COALESCE(MAX(number),0)+1 n FROM participants WHERE tournament_id=?', t.id).n;
+      const id = Number(run('INSERT INTO participants (tournament_id,number,first_name,last_name) VALUES (?,?,?,?)', t.id, numero, n, a).lastInsertRowid);
       if (target) { addSlot(target.id, { participant_id: id }); sync(0); }
     },
     'participante.editar'({ id, nombre, apellido }) {
