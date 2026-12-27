@@ -1,5 +1,5 @@
-// Estructura del torneo. Siempre son tres etapas:
-// primera ronda (juegan todos), semifinal y final de 4 jugadores.
+// Estructura del torneo: primera ronda (juegan todos), segunda ronda si quedan muchos,
+// semifinal en 2 boliranas y final de 4 jugadores.
 // La usan el servidor y el control (vista previa).
 export const BOLIRANAS = 8;
 export const FINALISTAS = 4;
@@ -20,24 +20,25 @@ function costo(n, m, q) {
 }
 
 const memo = new Map();
-/** Mejor camino desde la etapa dada (0 primera, 1 semifinal, 2 final). g y q en 0 = automático. */
-function buscar(n, etapa, g = 0, q = 0) {
-  if (etapa === 2) return n < 2 ? null : { costo: n === FINALISTAS ? 0 : 1000 + (n - FINALISTAS) ** 2, final: n, rondas: [{ n, m: 1, q: 0 }] };
-  const key = `${n}/${etapa}/${g}/${q}`;
+/** Mejor camino para n jugadores en `faltan` rondas (1 = sólo la final). g y q en 0 = automático. */
+function buscar(n, faltan, g = 0, q = 0) {
+  if (faltan === 1) return n < 2 ? null : { costo: n === FINALISTAS ? 0 : 1000 + (n - FINALISTAS) ** 2, final: n, rondas: [{ n, m: 1, q: 0 }] };
+  const key = `${n}/${faltan}/${g}/${q}`;
   if (memo.has(key)) return memo.get(key);
   const max = Math.floor(n / 2), ms = [];
   if (g) ms.push(Math.max(2, Math.min(Math.ceil(n / g), max)));
-  else for (let m = 2; m <= Math.min(max, Math.max(BOLIRANAS, etapa ? 0 : Math.ceil(n / 4))); m++) ms.push(m);
+  else if (faltan === 2) ms.push(2); // semifinal
+  else for (let m = 2; m <= Math.min(max, Math.max(BOLIRANAS, Math.ceil(n / 4))); m++) ms.push(m);
   let best = null;
   for (const m of ms) {
     if (m > max) continue;
     const tope = Math.floor(n / m) - 1;
     const qs = q ? [q] : Array.from({ length: Math.min(tope, 10) }, (_, i) => i + 1);
     for (const k of qs) {
-      const sig = buscar(pasan(n, m, k), etapa + 1);
+      const sig = buscar(pasan(n, m, k), faltan - 1);
       if (!sig) continue;
-      // En la primera ronda se prefiere máximo 4 por bolirana y que pasen 2
-      const c = costo(n, m, k) + (etapa === 0 ? (k !== 2 ? 10 : 0) + (n / m > 4 ? 10 : 0) : 0) + sig.costo;
+      // Se prefiere máximo 4 por bolirana y que pasen 2
+      const c = costo(n, m, k) + (k !== 2 ? 10 : 0) + (n / m > 4 && faltan > 2 ? 10 : 0) + sig.costo;
       if (!best || c < best.costo - 1e-9) best = { costo: c, final: sig.final, rondas: [{ n, m, q: k }, ...sig.rondas] };
     }
   }
@@ -48,13 +49,16 @@ function buscar(n, etapa, g = 0, q = 0) {
 /** Rondas que faltan desde la ronda idx con n jugadores: [{ n, m encuentros, q clasifican }]. */
 export function planFrom(n, idx, g = 0, q = 0) {
   if (n <= 1) return [{ n, m: 1, q: 0 }];
-  let primero = null;
-  for (let e = Math.min(idx, 2); e <= 2; e++) {
-    const r = buscar(n, e, g, q);
-    if (r?.final === FINALISTAS) return r.rondas;
-    primero ??= r;
-  }
-  return primero.rondas;
+  const mejor = (min, max) => {
+    let best = null;
+    for (let f = min; f <= max; f++) {
+      const r = buscar(n, f, g, q);
+      if (r && (!best || r.costo < best.costo - 1e-9)) best = r;
+    }
+    return best;
+  };
+  const max = Math.max(2, 4 - idx);
+  return ((idx === 0 && n >= MINIMO_ETAPAS && mejor(3, max)) || mejor(1, max)).rondas;
 }
 
 export function roundNames(total) {
@@ -68,5 +72,5 @@ export function planTournament(n, g, q) {
   return rondas.map((r, i) => ({ players: r.n, sizes: splitSizes(r.n, r.m), q: r.q, name: names[i] }));
 }
 
-/** Con 8 o más inscritos: tres rondas y exactamente 4 en la final. */
-export const cumpleEtapas = (n, rondas, finalistas) => n < MINIMO_ETAPAS || (rondas === 3 && finalistas === FINALISTAS);
+/** Con 8 o más inscritos: primera ronda, segunda si hace falta, semifinal y 4 en la final. */
+export const cumpleEtapas = (n, rondas, finalistas) => n < MINIMO_ETAPAS || (rondas >= 3 && finalistas === FINALISTAS);

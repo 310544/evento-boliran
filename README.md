@@ -9,7 +9,7 @@ Un solo enlace: en el computador abre la pantalla de los televisores y en el cel
 3. **Resultados**: toca a los que pasan y confirma. La pantalla los resalta y, al terminar la ronda, muestra la siguiente.
 4. **Torneo**: cambiar el nombre, empezar uno nuevo y ver el historial.
 
-Siempre hay tres etapas: primera ronda, semifinal y final de 4 jugadores (desde 8 inscritos). Con más de 56 personas, aproximadamente, la primera ronda se juega en tandas.
+Desde 8 inscritos hay primera ronda, segunda ronda (si después de la primera quedan muchos), semifinal en 2 boliranas y final de 4 jugadores. Con más de 56 personas, aproximadamente, la primera ronda se juega en tandas.
 
 ## Configurar
 
