@@ -31,13 +31,16 @@ function jugar(t) {
   assert.ok(s.participantes.every((p) => ['campeon', 'segundo', 'tercero', 'eliminado'].includes(p.estado)));
 }
 
-test('siempre son cuatro etapas, con cualquier cantidad de inscritos', () => {
+test('siempre son primera ronda, semifinal y final de 4, con cualquier cantidad de inscritos', () => {
   for (const n of [...Array(50).keys()].slice(2).concat(64, 65, 100, 131)) {
     const t = nuevo(n);
     t.act('torneo.organizar', { g: 0, q: 0 });
     const s = t.state();
     revisar(s, n);
-    if (n >= 8) assert.deepEqual(s.rondas.map((r) => r.nombre), ['Primera ronda', 'Segunda ronda', 'Semifinal', 'Final'], `n=${n}`);
+    if (n >= 8) {
+      assert.deepEqual(s.rondas.map((r) => r.nombre), ['Primera ronda', 'Semifinal', 'Final'], `n=${n}`);
+      assert.equal(s.rondas[2].encuentros[0].puestos.length, 4, `final n=${n}`);
+    }
     const plan = planTournament(n, 0, 0);
     assert.deepEqual(s.rondas.map((r) => r.encuentros.filter((m) => m.tipo !== 'tercero').map((m) => m.puestos.length).sort()), plan.map((r) => [...r.sizes].sort()), `plan ${n}`);
     jugar(t);
@@ -51,7 +54,8 @@ test('reglas elegidas a mano: se respetan o se rechazan, nunca cambian las etapa
     const t = nuevo(n);
     try { t.act('torneo.organizar', { g, q }); } catch (e) { assert.equal(e.code, 'INVALIDO'); assert.equal(t.state().rondas.length, 0); continue; }
     ok++;
-    assert.equal(t.state().rondas.length, 4);
+    assert.equal(t.state().rondas.length, 3);
+    assert.equal(t.state().rondas[2].encuentros[0].puestos.length, 4);
     if (n % 5 === 0) jugar(t);
   }
   assert.ok(ok > 400, String(ok));
@@ -61,7 +65,7 @@ test('32: se juntan 1 con 2, 3 con 4, 5 con 6 y 7 con 8, siempre de a 4', () => 
   const t = nuevo(32);
   t.act('torneo.organizar', { g: 0, q: 0 });
   const s = t.state();
-  assert.deepEqual(s.rondas.map((r) => r.encuentros.map((m) => m.puestos.length)), [Array(8).fill(4), [4, 4, 4, 4], [4, 4], [4]]);
+  assert.deepEqual(s.rondas.map((r) => r.encuentros.map((m) => m.puestos.length)), [Array(8).fill(4), [4, 4, 4, 4], [4]]);
   const r1 = s.rondas[0].encuentros.map((m) => m.id);
   assert.deepEqual(s.rondas[1].encuentros.map((m) => [...new Set(m.puestos.map((p) => r1.indexOf(p.src) + 1))]), [[1, 2], [3, 4], [5, 6], [7, 8]]);
 });
@@ -70,7 +74,7 @@ test('4 compiten, 2 clasifican; corregir y deshacer en cascada', () => {
   const t = nuevo(32);
   t.act('torneo.organizar', { g: 4, q: 2 });
   let s = t.state();
-  assert.deepEqual(s.rondas.map((r) => r.encuentros.length), [8, 4, 2, 1]);
+  assert.deepEqual(s.rondas.map((r) => r.encuentros.length), [8, 4, 1]);
   const [a, b] = s.rondas[0].encuentros;
   const pids = a.puestos.map((p) => p.pid);
   t.act('encuentro.resultado', { id: a.id, clasificados: pids.slice(0, 2) });
@@ -80,7 +84,7 @@ test('4 compiten, 2 clasifican; corregir y deshacer en cascada', () => {
   assert.deepEqual(pids.map(est), ['clasificado', 'clasificado', 'eliminado', 'eliminado']);
   const c = s.rondas[1].encuentros[0];
   assert.deepEqual(c.puestos.slice(0, 2).map((p) => p.pid), pids.slice(0, 2));
-  t.act('encuentro.resultado', { id: c.id, clasificados: pids.slice(0, 2) });
+  t.act('encuentro.resultado', { id: c.id, clasificados: pids.slice(0, 1) });
   assert.throws(() => t.act('encuentro.resultado', { id: a.id, clasificados: pids.slice(2) }), { code: 'CASCADA' });
   t.act('encuentro.resultado', { id: a.id, clasificados: pids.slice(2), cascada: true });
   s = t.state();

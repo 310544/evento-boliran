@@ -91,8 +91,9 @@ export function createTorneo(db) {
   }
   function exigirEtapas() {
     const t = T(), n = get('SELECT COUNT(*) c FROM participants WHERE tournament_id=?', t.id).c;
-    if (!cumpleEtapas(n, get('SELECT COUNT(*) c FROM rounds WHERE tournament_id=?', t.id).c))
-      fail('Con esa configuración no alcanza para primera ronda, segunda ronda, semifinal y final. Cambia cuántos pasan o déjalo en automático.');
+    const rondas = all('SELECT id FROM rounds WHERE tournament_id=? ORDER BY idx', t.id);
+    const finalistas = mainMatches(rondas.at(-1).id).reduce((s, m) => s + sizeOf(m.id), 0);
+    if (!cumpleEtapas(n, rondas.length, finalistas)) fail('Con esa configuración no quedan 4 en la final. Cambia cuántos pasan o déjalo en automático.');
   }
   /** Puestos que esta ronda entrega a la siguiente: C = clasificados, P = perdedores. */
   function feeders(rid, kind) {

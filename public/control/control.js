@@ -70,7 +70,7 @@ function pintarPlan() {
   if (n < 2) return ($('plan').innerHTML = '<p class="vacio-msg">Inscribe al menos 2 participantes para ver cómo queda el torneo.</p>');
   if (g && q >= g) return ($('plan').innerHTML = '<p class="vacio-msg">Los clasificados deben ser menos que los jugadores por bolirana.</p>');
   const plan = planTournament(n, g, q);
-  if (!cumpleEtapas(n, plan.length)) return ($('plan').innerHTML = '<p class="vacio-msg">Con esa configuración no alcanza para las cuatro etapas. Cambia cuántos pasan o déjalo en automático.</p>');
+  if (!cumpleEtapas(n, plan.length, plan.at(-1).players)) return ($('plan').innerHTML = '<p class="vacio-msg">Con esa configuración no quedan 4 en la final. Cambia cuántos pasan o déjalo en automático.</p>');
   b.disabled = false;
   $('plan').innerHTML = `<p class="ayuda">Con ${n} inscritos queda así:${n < 8 ? ' (con menos de 8 personas hay menos rondas)' : ''}</p>` + plan.map((r) => {
     const max = Math.max(...r.sizes), min = Math.min(...r.sizes), m = r.sizes.length, t = Math.ceil(m / 8);
@@ -206,7 +206,7 @@ org.onclick = async (e) => {
   }
   if (d.reorg) {
     const r = S.rondas.find((x) => x.id === +d.reorg);
-    const v = await dialogo({ titulo: `Reorganizar ${r.nombre}`, ok: 'Reorganizar', html: `<p>Se rehacen los enfrentamientos de esta ronda y las siguientes. Siguen siendo cuatro etapas.</p>
+    const v = await dialogo({ titulo: `Reorganizar ${r.nombre}`, ok: 'Reorganizar', html: `<p>Se rehacen los enfrentamientos de esta ronda y las siguientes. La final sigue siendo de 4 jugadores.</p>
       <label>Jugadores por bolirana <select name="g">${opcionesG(r.g)}</select></label><label>Pasan por bolirana <select name="q">${opcionesPasan(r.q)}</select></label><label class="check"><input type="checkbox" name="sortear" ${r.idx ? '' : 'checked'}> Sortear al azar</label>` });
     if (v && (await accion('ronda.reorganizar', { ronda: r.id, g: +v.g, q: +v.q, sortear: !!v.sortear }))) toast('Ronda reorganizada.', true);
   }
